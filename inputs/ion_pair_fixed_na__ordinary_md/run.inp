@@ -1,0 +1,101 @@
+&GLOBAL
+  PRINT_LEVEL LOW
+  PROJECT run
+  RUN_TYPE MD
+&END GLOBAL
+
+&MOTION
+  &CONSTRAINT
+    SHAKE_TOLERANCE 1.0E-10
+    &FIXED_ATOMS
+      COMPONENTS_TO_FIX XYZ
+      LIST 1
+    &END FIXED_ATOMS
+  &END CONSTRAINT
+  &MD
+    ENSEMBLE NVE
+    STEPS 400
+    TEMPERATURE 0
+    TIMESTEP 0.25
+  &END MD
+  &PRINT
+    &RESTART OFF
+    &END RESTART
+    &RESTART_HISTORY OFF
+    &END RESTART_HISTORY
+    &TRAJECTORY ON
+      FORMAT XYZ
+      &EACH
+        MD 10
+      &END EACH
+    &END TRAJECTORY
+    &VELOCITIES ON
+      FORMAT XYZ
+      &EACH
+        MD 10
+      &END EACH
+    &END VELOCITIES
+    &FORCES ON
+      FORMAT XYZ
+      &EACH
+        MD 10
+      &END EACH
+    &END FORCES
+  &END PRINT
+&END MOTION
+
+&FORCE_EVAL
+  METHOD FIST
+  &MM
+    &FORCEFIELD
+      &CHARGE
+        ATOM Na
+        CHARGE 1.0
+      &END CHARGE
+      &CHARGE
+        ATOM Cl
+        CHARGE -1.0
+      &END CHARGE
+      &NONBONDED
+        &LENNARD-JONES
+          ATOMS Na Na
+          EPSILON [kcalmol] 0.0
+          SIGMA [angstrom] 1.0
+          RCUT [angstrom] 20.0
+        &END LENNARD-JONES
+        &LENNARD-JONES
+          ATOMS Na Cl
+          EPSILON [kcalmol] 1.0
+          SIGMA [angstrom] 2.6
+          RCUT [angstrom] 20.0
+        &END LENNARD-JONES
+        &LENNARD-JONES
+          ATOMS Cl Cl
+          EPSILON [kcalmol] 0.0
+          SIGMA [angstrom] 1.0
+          RCUT [angstrom] 20.0
+        &END LENNARD-JONES
+      &END NONBONDED
+      &SPLINE
+        RCUT_NB [angstrom] 20.0
+      &END SPLINE
+    &END FORCEFIELD
+    &POISSON
+      &EWALD
+        EWALD_TYPE NONE
+      &END EWALD
+    &END POISSON
+  &END MM
+  &SUBSYS
+    &CELL
+      ABC 40.0 40.0 40.0
+    &END CELL
+    &COORD
+      Na 0.0 0.0 0.0
+      Cl 2.8 0.0 0.0
+    &END COORD
+    &TOPOLOGY
+      CONN_FILE_FORMAT OFF
+    &END TOPOLOGY
+  &END SUBSYS
+&END FORCE_EVAL

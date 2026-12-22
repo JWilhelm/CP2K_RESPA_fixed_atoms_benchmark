@@ -1,0 +1,3 @@
+Current CP2K master: commit a5e8074c93 (22 December 2026)
+Pull request: the same commit plus the changes of src/motion/integrator.F, md_run.F and md_vel_utils.F
+Release build, GCC 14.3.0, OpenMPI 5.0.8, 1 OpenMP thread, 1 and 2 MPI ranks

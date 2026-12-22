@@ -1,0 +1,137 @@
+&GLOBAL
+  PRINT_LEVEL LOW
+  PROJECT run
+  RUN_TYPE MD
+&END GLOBAL
+
+&MOTION
+  &CONSTRAINT
+    SHAKE_TOLERANCE 1.0E-10
+    &FIXED_ATOMS
+      COMPONENTS_TO_FIX XYZ
+      MM_SUBSYS ATOMIC
+    &END FIXED_ATOMS
+  &END CONSTRAINT
+  &MD
+    ENSEMBLE NVE
+    STEPS 400
+    TEMPERATURE 300
+    TIMESTEP 0.25
+  &END MD
+  &PRINT
+    &RESTART OFF
+    &END RESTART
+    &RESTART_HISTORY OFF
+    &END RESTART_HISTORY
+    &TRAJECTORY ON
+      FORMAT XYZ
+      &EACH
+        MD 10
+      &END EACH
+    &END TRAJECTORY
+    &VELOCITIES ON
+      FORMAT XYZ
+      &EACH
+        MD 10
+      &END EACH
+    &END VELOCITIES
+    &FORCES ON
+      FORMAT XYZ
+      &EACH
+        MD 10
+      &END EACH
+    &END FORCES
+  &END PRINT
+&END MOTION
+
+&FORCE_EVAL
+  METHOD QMMM
+  &DFT
+    &QS
+      METHOD AM1
+      &SE
+      &END SE
+    &END QS
+    &SCF
+      EPS_SCF 1.0E-8
+      MAX_SCF 100
+      SCF_GUESS ATOMIC
+    &END SCF
+  &END DFT
+  &MM
+    &FORCEFIELD
+      &CHARGE
+        ATOM O
+        CHARGE -0.82
+      &END CHARGE
+      &CHARGE
+        ATOM H
+        CHARGE 0.41
+      &END CHARGE
+      &BEND
+        ATOMS H O H
+        K [kcalmol*rad^-2] 37.95
+        THETA0 [deg] 113.24
+      &END BEND
+      &BOND
+        ATOMS O H
+        K [kcalmol*angstrom^-2] 529.581
+        R0 [angstrom] 1.012
+      &END BOND
+      &NONBONDED
+        &LENNARD-JONES
+          ATOMS O O
+          EPSILON [kcalmol] 0.1554253
+          SIGMA [angstrom] 3.165492
+          RCUT [angstrom] 6.0
+        &END LENNARD-JONES
+        &LENNARD-JONES
+          ATOMS O H
+          EPSILON [kcalmol] 0.0
+          SIGMA [angstrom] 3.0
+          RCUT [angstrom] 6.0
+        &END LENNARD-JONES
+        &LENNARD-JONES
+          ATOMS H H
+          EPSILON [kcalmol] 0.0
+          SIGMA [angstrom] 3.0
+          RCUT [angstrom] 6.0
+        &END LENNARD-JONES
+      &END NONBONDED
+    &END FORCEFIELD
+    &POISSON
+      &EWALD
+        ALPHA 0.44
+        EWALD_TYPE SPME
+        GMAX 40
+        O_SPLINE 6
+      &END EWALD
+    &END POISSON
+  &END MM
+  &QMMM
+    CENTER NEVER
+    ECOUPL NONE
+    &CELL
+      ABC 6.0 6.0 6.0
+    &END CELL
+    &QM_KIND H
+      MM_INDEX 2 3
+    &END QM_KIND
+    &QM_KIND O
+      MM_INDEX 1
+    &END QM_KIND
+  &END QMMM
+  &SUBSYS
+    &CELL
+      ABC 20.0 20.0 20.0
+    &END CELL
+    &COORD
+      O  3.000  3.000  3.000   H2O
+      H  3.957  3.000  3.000   H2O
+      H  2.760  3.927  3.000   H2O
+      O  5.850  3.100  3.000   H2O
+      H  6.150  2.650  3.790   H2O
+      H  6.150  2.650  2.210   H2O
+    &END COORD
+  &END SUBSYS
+&END FORCE_EVAL

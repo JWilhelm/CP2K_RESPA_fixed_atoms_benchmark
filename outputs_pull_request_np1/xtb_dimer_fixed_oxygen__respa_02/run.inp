@@ -1,0 +1,134 @@
+&GLOBAL
+  PRINT_LEVEL LOW
+  PROJECT run
+  RUN_TYPE MD
+&END GLOBAL
+
+&MOTION
+  &CONSTRAINT
+    SHAKE_TOLERANCE 1.0E-10
+    &FIXED_ATOMS
+      COMPONENTS_TO_FIX XYZ
+      LIST 1
+    &END FIXED_ATOMS
+  &END CONSTRAINT
+  &MD
+    ENSEMBLE NVE
+    STEPS 200
+    TEMPERATURE 300
+    TIMESTEP 0.5
+    &RESPA
+      FREQUENCY 2
+    &END RESPA
+  &END MD
+  &PRINT
+    &RESTART OFF
+    &END RESTART
+    &RESTART_HISTORY OFF
+    &END RESTART_HISTORY
+    &TRAJECTORY ON
+      FORMAT XYZ
+      &EACH
+        MD 5
+      &END EACH
+    &END TRAJECTORY
+    &VELOCITIES ON
+      FORMAT XYZ
+      &EACH
+        MD 5
+      &END EACH
+    &END VELOCITIES
+    &FORCES ON
+      FORMAT XYZ
+      &EACH
+        MD 5
+      &END EACH
+    &END FORCES
+  &END PRINT
+&END MOTION
+
+&MULTIPLE_FORCE_EVALS
+  FORCE_EVAL_ORDER 1 2
+&END MULTIPLE_FORCE_EVALS
+
+&FORCE_EVAL
+  METHOD QUICKSTEP
+  &DFT
+    &QS
+      EPS_DEFAULT 1.0E-12
+      METHOD XTB
+      &XTB
+        DO_EWALD T
+      &END XTB
+    &END QS
+    &SCF
+      EPS_SCF 1.0E-8
+      MAX_SCF 100
+      SCF_GUESS MOPAC
+    &END SCF
+  &END DFT
+  &SUBSYS
+    &CELL
+      ABC 12.0 12.0 12.0
+    &END CELL
+    &COORD
+      O  3.000  3.000  3.000   H2O
+      H  3.957  3.000  3.000   H2O
+      H  2.760  3.927  3.000   H2O
+      O  5.850  3.100  3.000   H2O
+      H  6.150  2.650  3.790   H2O
+      H  6.150  2.650  2.210   H2O
+    &END COORD
+  &END SUBSYS
+&END FORCE_EVAL
+
+&FORCE_EVAL
+  METHOD FIST
+  &MM
+    &FORCEFIELD
+      &CHARGE
+        ATOM O
+        CHARGE 0.0
+      &END CHARGE
+      &CHARGE
+        ATOM H
+        CHARGE 0.0
+      &END CHARGE
+      &BEND
+        ATOMS H O H
+        K [kcalmol*rad^-2] 37.95
+        THETA0 [deg] 113.24
+      &END BEND
+      &BOND
+        ATOMS O H
+        K [kcalmol*angstrom^-2] 529.581
+        R0 [angstrom] 1.012
+      &END BOND
+      &NONBONDED
+        &LENNARD-JONES
+          ATOMS O O
+          EPSILON [kcalmol] 0.1554253
+          SIGMA [angstrom] 3.165492
+          RCUT [angstrom] 6.0
+        &END LENNARD-JONES
+        &LENNARD-JONES
+          ATOMS O H
+          EPSILON [kcalmol] 0.0
+          SIGMA [angstrom] 3.0
+          RCUT [angstrom] 6.0
+        &END LENNARD-JONES
+        &LENNARD-JONES
+          ATOMS H H
+          EPSILON [kcalmol] 0.0
+          SIGMA [angstrom] 3.0
+          RCUT [angstrom] 6.0
+        &END LENNARD-JONES
+      &END NONBONDED
+    &END FORCEFIELD
+    &POISSON
+      &EWALD
+        EWALD_TYPE NONE
+      &END EWALD
+    &END POISSON
+  &END MM
+&END FORCE_EVAL
